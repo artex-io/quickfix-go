@@ -73,3 +73,18 @@ jobs:
           FIX_TEST: ${{ matrix.fix-version }}
           STORE_TYPE: ${{ matrix.store-type }}
         run: if [ -n "$FIX_TEST" ] && [ -n "$STORE_TYPE" ]; then make generate-ci && make build && make "$FIX_TEST"; fi
+
+  # Single check to require on master, whatever the matrix becomes.
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [golangci, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then echo "A required job ended with: $r"; exit 1; fi
+          done
