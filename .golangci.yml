@@ -1,26 +1,53 @@
+version: "2"
+
 run:
   timeout: 10m
-  skip-dirs:
-    - gen
-    - vendor
 
 linters:
-  disable-all: true
+  default: none
   enable:
     - dupl
-    - gofmt
-    - goimports
-    - gosimple
+    - godot
     - govet
     - ineffassign
     - misspell
     - revive
-    - unused
     - staticcheck
-    - godot
+    - unused
+  settings:
+    dupl:
+      threshold: 400
+    staticcheck:
+      # Same scope as v1 (staticcheck + gosimple); stylecheck and quickfix were not enabled.
+      checks:
+        - "SA*"
+        - "S1*"
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - gen
+      - vendor
+    rules:
+      # Ignored by Go since 1.18, kept as upstream does.
+      - path: tls\.go
+        linters:
+          - staticcheck
+        text: PreferServerCipherSuites
 
-linters-settings:
-  gofmt:
-    simplify: true
-  dupl:
-    threshold: 400
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      simplify: true
+  exclusions:
+    generated: lax
+    paths:
+      - gen
+      - vendor
